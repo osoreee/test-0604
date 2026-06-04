@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>심플 뽀모도로 타이머</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .font-mono { font-variant-numeric: tabular-nums; }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4 transition-colors duration-500 bg-slate-900" id="body-bg">
+
+    <div class="bg-white/10 backdrop-blur-lg border border-white/20 p-8 rounded-3xl shadow-2xl w-full max-w-sm text-center text-white">
+        
+        <h1 class="text-2xl font-bold mb-6 tracking-wide" id="status-text">집중 시간</h1>
+        
+        <div class="relative w-48 h-48 mx-auto flex items-center justify-center rounded-full border-4 border-white/20 mb-8 shadow-inner">
+            <span class="text-5xl font-mono font-bold" id="timer-display">25:00</span>
+        </div>
+
+        <div class="flex justify-center gap-4">
+            <button id="start-btn" class="bg-emerald-500 hover:bg-emerald-600 px-8 py-3 rounded-full font-semibold transition-all">시작</button>
+            <button id="pause-btn" class="bg-amber-500 hover:bg-amber-600 px-8 py-3 rounded-full font-semibold transition-all hidden">일시정지</button>
+            <button id="reset-btn" class="bg-rose-500 hover:bg-rose-600 px-8 py-3 rounded-full font-semibold transition-all">초기화</button>
+        </div>
+
+        <!-- 설정 입력란 -->
+        <div class="mt-8 p-4 bg-white/5 rounded-2xl">
+            <h2 class="text-xs uppercase tracking-wider opacity-60 mb-3">시간 설정 (분)</h2>
+            <div class="flex justify-center gap-6">
+                <div class="flex flex-col items-center">
+                    <label class="text-[10px] opacity-50 mb-1">집중</label>
+                    <input type="number" id="work-input" value="25" min="1" max="99" class="w-16 bg-white/10 rounded-lg text-center py-1 border border-white/10 focus:outline-none focus:border-emerald-400">
+                </div>
+                <div class="flex flex-col items-center">
+                    <label class="text-[10px] opacity-50 mb-1">휴식</label>
+                    <input type="number" id="break-input" value="5" min="1" max="99" class="w-16 bg-white/10 rounded-lg text-center py-1 border border-white/10 focus:outline-none focus:border-teal-400">
+                </div>
+            </div>
+            <div class="flex justify-center gap-4 mt-6 text-sm">
+                <button onclick="changeMode('work')" class="bg-white/10 hover:bg-white/20 px-4 py-1.5 rounded-full transition">집중 모드</button>
+                <button onclick="changeMode('break')" class="bg-white/10 hover:bg-white/20 px-4 py-1.5 rounded-full transition">휴식 모드</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let timeLeft = 25 * 60;
+        let timerId = null;
+        let isRunning = false;
+        let currentMode = 'work';
+
+        const display = document.getElementById('timer-display');
+        const statusText = document.getElementById('status-text');
+        const startBtn = document.getElementById('start-btn');
+        const pauseBtn = document.getElementById('pause-btn');
+        const bodyBg = document.getElementById('body-bg');
+
+        function updateDisplay() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            display.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        function changeMode(mode) {
+            clearInterval(timerId);
+            isRunning = false;
+            currentMode = mode;
+            
+            const workVal = parseInt(document.getElementById('work-input').value) || 25;
+            const breakVal = parseInt(document.getElementById('break-input').value) || 5;
+            
+            timeLeft = mode === 'work' ? workVal * 60 : breakVal * 60;
+            
+            updateDisplay();
+            updateUI();
+        }
+
+        function updateUI() {
+            startBtn.classList.toggle('hidden', isRunning);
+            pauseBtn.classList.toggle('hidden', !isRunning);
+            
+            if (currentMode === 'work') {
+                statusText.textContent = '집중 시간';
+                bodyBg.className = 'min-h-screen flex items-center justify-center p-4 transition-colors duration-500 bg-slate-900';
+            } else {
+                statusText.textContent = '휴식 시간';
+                bodyBg.className = 'min-h-screen flex items-center justify-center p-4 transition-colors duration-500 bg-teal-900';
+            }
+        }
+
+        function tick() {
+            if (timeLeft > 0) {
+                timeLeft--;
+                updateDisplay();
+            } else {
+                clearInterval(timerId);
+                isRunning = false;
+                updateUI();
+                alert("시간이 종료되었습니다!");
+            }
+        }
+
+        startBtn.addEventListener('click', () => {
+            if (!isRunning) {
+                isRunning = true;
+                timerId = setInterval(tick, 1000);
+                updateUI();
+            }
+        });
+
+        pauseBtn.addEventListener('click', () => {
+            clearInterval(timerId);
+            isRunning = false;
+            updateUI();
+        });
+
+        document.getElementById('reset-btn').addEventListener('click', () => {
+            changeMode(currentMode);
+        });
+    </script>
+</body>
+</html>
